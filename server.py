@@ -1,10 +1,13 @@
 from websockets import serve
-import asyncio
+from websockets.exceptions import ConnectionClosed
 from pydantic import BaseModel, ValidationError
+import asyncio
 
+
+# Changed InputList to use int types for param1 and param2
 class InputList(BaseModel):
-    param1: str
-    param2: str
+    param1: int
+    param2: int
 
 async def add_numbers(websocket):
     while True:
@@ -15,12 +18,12 @@ async def add_numbers(websocket):
             except ValidationError:
                 await websocket.send("Error: Invalid input format.")
                 continue
-            result = int(number.param1) + int(number.param2)
+            result = number.param1 + number.param2 # Deleted unnecessary type casting to string
             await websocket.send(str(result))
             print(f"Sent back: {result}")
-        except ValueError:
-            await websocket.send("Error: Please send a comma-separated list of integers.")
-            print(f"Sent back: an Error")
+        # Changed the error type to ConnectionClosed to match the client
+        except ConnectionClosed:
+            print(f"Connection has been closed.")
 
 
 async def main():
